@@ -47,7 +47,7 @@ const Login = () => {
 
   useEffect(() => {
     if (userInfo) {
-      navigate('/');
+      navigate('/dashboard');
     }
   }, [navigate, userInfo]);
 
@@ -63,7 +63,7 @@ const Login = () => {
         localStorage.removeItem('redirectLocation');
         navigate(redirectLocation.pathname);
       } else {
-        navigate('/');
+        navigate('/dashboard');
       }
     } catch (err) {
       toast.error(err?.data?.message || err.error);

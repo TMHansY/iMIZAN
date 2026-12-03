@@ -1,5 +1,5 @@
 import React, { lazy } from 'react';
-import { Navigate, Route, createBrowserRouter, createRoutesFromElements } from 'react-router-dom';
+import { Route, createBrowserRouter, createRoutesFromElements } from 'react-router-dom';
 import Loadable from '../layouts/full/shared/loadable/Loadable';
 
 /* ***Layouts**** */
@@ -10,6 +10,7 @@ const ExamLayout = Loadable(lazy(() => import('../layouts/full/ExamLayout')));
 /* ****Pages***** */
 const SamplePage = Loadable(lazy(() => import('../views/sample-page/SamplePage')));
 const Success = Loadable(lazy(() => import('../views/Success')));
+const WelcomePage = Loadable(lazy(() => import('../views/WelcomePage')));
 
 //Student Routes
 
@@ -46,11 +47,14 @@ const CourseManagement = Loadable(lazy(() => import('../views/admin/CourseManage
 const Router = createBrowserRouter(
   createRoutesFromElements(
     <>
+      {/* Public first impression */}
+      <Route path="/" element={<BlankLayout />}>
+        <Route index element={<WelcomePage />} />
+      </Route>
       {/* // Private Routes */}
       <Route path="" element={<PrivateRoute />} errorElement={<Error />}>
         {/* // Main layout */}
         <Route path="/" element={<FullLayout />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" exact={true} element={<Dashboard />} />
           <Route path="/sample-page" exact={true} element={<SamplePage />} />
           <Route path="/Success" exact={true} element={<Success />} />

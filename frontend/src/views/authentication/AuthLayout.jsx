@@ -1,4 +1,5 @@
 import ThemeToggle from '../../components/shared/ThemeToggle';
+import { Link as RouterLink } from 'react-router-dom';
 import { Box, Stack, Typography, Paper } from '@mui/material';
 import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
 
@@ -20,7 +21,14 @@ export default function AuthLayout({ title, description, children }) {
           p: { md: 5, lg: 8 },
         }}
       >
-        <Stack direction="row" alignItems="center" spacing={1.5}>
+        <Stack
+          component={RouterLink}
+          to="/"
+          direction="row"
+          alignItems="center"
+          spacing={1.5}
+          sx={{ color: 'inherit', textDecoration: 'none', width: 'fit-content' }}
+        >
           <SchoolOutlinedIcon />
           <Typography variant="h3" fontWeight={700}>
             iMIZAN
@@ -65,7 +73,14 @@ export default function AuthLayout({ title, description, children }) {
           }}
         >
           <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
-            <Typography color="primary" variant="h4" fontWeight={700}>
+            <Typography
+              component={RouterLink}
+              to="/"
+              color="primary"
+              variant="h4"
+              fontWeight={700}
+              sx={{ textDecoration: 'none', '&:hover': { opacity: 0.8 } }}
+            >
               iMIZAN
             </Typography>
             <ThemeToggle />
