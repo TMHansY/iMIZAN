@@ -124,6 +124,10 @@ Set these in the root `.env` file:
 | `NODE_ENV` | Use `development` locally or `production` to serve the frontend build through Express. |
 | `MONGO_URL` | MongoDB connection string. Required. |
 | `JWT_SECRET` | Secret used to sign authentication tokens. Required. |
+| `TELEGRAM_BOT_TOKEN` | Telegram bot token used for admin registration alerts. Optional. |
+| `TELEGRAM_ADMIN_CHAT_ID` | Admin's Telegram chat ID that receives registration alerts. Optional. |
+
+When both Telegram values are set, the backend sends the admin a message after a student or lecturer registration is saved. Create a bot with Telegram's @BotFather, open its chat as the admin and press **Start**, then configure the bot token and admin chat ID in Render's environment settings (and in `.env` locally). The alert is best effort: a Telegram outage does not prevent registration.
 
 ### Frontend API address
 

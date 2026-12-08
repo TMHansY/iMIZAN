@@ -3,6 +3,7 @@ import User from "./../models/userModel.js";
 import generateToken from "../utils/generateToken.js";
 import Exam from "./../models/examModel.js";
 import Result from "./../models/resultModel.js";
+import { notifyAdminOfRegistration } from "../utils/telegramNotifications.js";
 
 const authUser = asyncHandler(async (req, res) => {
   const { identifier, password } = req.body;
@@ -83,6 +84,8 @@ const registerUser = asyncHandler(async (req, res) => {
   });
 
   if (user) {
+    // Notifications are best effort and must not delay or undo account creation.
+    void notifyAdminOfRegistration(user);
     // No token issued here — the account needs admin approval before login works.
     res.status(201).json({
       message:
