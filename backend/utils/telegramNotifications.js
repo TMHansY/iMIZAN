@@ -40,7 +40,7 @@ export async function notifyAdminOfEnrollment({ student, course, section }) {
   if (!token || !chatId) return;
 
   const message = [
-    "New pending iMIZAN course enrollment",
+    "New or resubmitted pending iMIZAN course enrollment",
     `Student: ${student.name}`,
     `Email: ${student.email}`,
     `Course: ${course.courseCode} — ${course.courseName}`,

@@ -28,6 +28,9 @@ const SidebarItems = ({ onNavigate }) => {
           if (userInfo?.role === 'admin' && item.href === '/course-enrollments') {
             return null; // Admins use the all-courses enrollment page below Admin.
           }
+          if (userInfo?.role !== 'admin' && item.href === '/admin/enrollments') {
+            return null; // Only admins see the all-courses enrollment page.
+          }
           if (
             userInfo?.role === 'admin' &&
             [

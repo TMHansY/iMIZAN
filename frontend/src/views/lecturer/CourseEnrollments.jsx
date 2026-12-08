@@ -28,6 +28,7 @@ import axiosInstance from '../../axios';
 
 const CourseEnrollments = ({ isAdmin = false }) => {
   const [courses, setCourses] = useState([]);
+  const [pendingCounts, setPendingCounts] = useState({});
   const [selectedCourseId, setSelectedCourseId] = useState('');
   const [enrollments, setEnrollments] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -41,12 +42,20 @@ const CourseEnrollments = ({ isAdmin = false }) => {
 
   const fetchCourses = async () => {
     try {
-      const { data } = await axiosInstance.get(isAdmin ? '/api/courses' : '/api/courses/mine', {
-        withCredentials: true,
-      });
+      const [{ data }, pendingResponse] = await Promise.all([
+        axiosInstance.get(isAdmin ? '/api/courses' : '/api/courses/mine', { withCredentials: true }),
+        axiosInstance.get('/api/enrollments/pending-courses', { withCredentials: true }),
+      ]);
+      const counts = Object.fromEntries(
+        (Array.isArray(pendingResponse?.data) ? pendingResponse.data : []).map(({ courseId, pendingCount }) => [courseId, pendingCount]),
+      );
       setCourses(data);
+      setPendingCounts(counts);
       if (data.length > 0) {
-        setSelectedCourseId(data[0].courseId);
+        const courseWithMostPending = [...data].sort(
+          (left, right) => (counts[right.courseId] || 0) - (counts[left.courseId] || 0),
+        )[0];
+        setSelectedCourseId(courseWithMostPending.courseId);
       } else {
         setLoading(false);
       }
@@ -235,7 +244,7 @@ const CourseEnrollments = ({ isAdmin = false }) => {
           >
             {courses.map((course) => (
               <MenuItem key={course.courseId} value={course.courseId}>
-                {course.courseCode} — {course.courseName}
+                {course.courseCode} — {course.courseName}{pendingCounts[course.courseId] ? ` (${pendingCounts[course.courseId]} pending)` : ''}
               </MenuItem>
             ))}
           </Select>

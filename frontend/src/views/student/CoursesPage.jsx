@@ -32,9 +32,9 @@ const CoursesPage = () => {
     fetchData();
   }, []);
 
-  const handleApply = async (courseId) => {
+  const handleApply = async (courseId, sectionId) => {
     try {
-      await axiosInstance.post('/api/enrollments', { courseId, sectionId: selectedSections[courseId] }, { withCredentials: true });
+      await axiosInstance.post('/api/enrollments', { courseId, sectionId }, { withCredentials: true });
       toast.success('Application submitted');
       fetchData();
     } catch (err) {
@@ -63,6 +63,12 @@ const CoursesPage = () => {
         ) : (
           courses.map((course) => {
             const status = getEnrollmentStatus(course.courseId);
+            const enrollment = myEnrollments.find((item) => item.courseId === course.courseId);
+            const previousSectionIsAvailable = course.sections?.some(
+              (section) => section.sectionId === enrollment?.sectionId,
+            );
+            const selectedSectionId = selectedSections[course.courseId] ||
+              (status === 'rejected' && previousSectionIsAvailable ? enrollment.sectionId : '');
 
             return (
               <Grid item xs={12} sm={6} md={4} key={course.courseId}>
@@ -100,7 +106,18 @@ const CoursesPage = () => {
                     ) : status === 'pending' ? (
                       <Chip label={`Pending · ${course.sections?.find((s) => s.sectionId === myEnrollments.find((e) => e.courseId === course.courseId)?.sectionId)?.name || 'Section unavailable'}`} color="warning" size="small" />
                     ) : status === 'rejected' ? (
-                      <Chip label="Application Rejected" color="error" size="small" />
+                      <Stack spacing={1} sx={{ width: '100%' }}>
+                        <Chip label="Application Rejected" color="error" size="small" sx={{ alignSelf: 'flex-start' }} />
+                        {course.sections?.length ? (
+                          <FormControl size="small" fullWidth>
+                            <InputLabel id={`section-${course.courseId}`}>Choose section</InputLabel>
+                            <Select labelId={`section-${course.courseId}`} label="Choose section" value={selectedSectionId} onChange={(e) => setSelectedSections({ ...selectedSections, [course.courseId]: e.target.value })}>
+                              {course.sections.map((section) => <MenuItem key={section.sectionId} value={section.sectionId} disabled={section.placesLeft === 0}>{section.name} · {section.placesLeft ?? section.studentLimit} places left</MenuItem>)}
+                            </Select>
+                          </FormControl>
+                        ) : <Typography variant="caption" color="text.secondary">Sections are not available yet. Please check back later.</Typography>}
+                        <Button size="small" variant="contained" disabled={!selectedSectionId || !course.sections?.length || course.sections.find((section) => section.sectionId === selectedSectionId)?.placesLeft === 0} onClick={() => handleApply(course.courseId, selectedSectionId)}>Reapply for Course</Button>
+                      </Stack>
                     ) : (
                       <Stack spacing={1} sx={{ width: '100%' }}>
                         {course.sections?.length ? (
@@ -111,7 +128,7 @@ const CoursesPage = () => {
                             </Select>
                           </FormControl>
                         ) : <Typography variant="caption" color="text.secondary">Sections are not available yet. Please check back later.</Typography>}
-                        <Button size="small" variant="contained" disabled={!selectedSections[course.courseId] || !course.sections?.length || course.sections.find((section) => section.sectionId === selectedSections[course.courseId])?.placesLeft === 0} onClick={() => handleApply(course.courseId)}>Enroll in Course</Button>
+                        <Button size="small" variant="contained" disabled={!selectedSections[course.courseId] || !course.sections?.length || course.sections.find((section) => section.sectionId === selectedSections[course.courseId])?.placesLeft === 0} onClick={() => handleApply(course.courseId, selectedSections[course.courseId])}>Enroll in Course</Button>
                       </Stack>
                     )}
                   </CardContent>

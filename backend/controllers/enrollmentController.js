@@ -34,30 +34,37 @@ const applyToCourse = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error("Choose a valid section for this course");
   }
+  const existing = await Enrollment.findOne({ courseId, student: req.user._id });
+  if (existing) {
+    if (existing.status === "pending" || existing.status === "approved") {
+      res.status(400);
+      throw new Error(
+        existing.status === "pending"
+          ? "You already have a pending application for this course"
+          : "You are already enrolled in this course",
+      );
+    }
+  }
+
   const enrolledCount = await Enrollment.countDocuments({ courseId, sectionId, status: "approved" });
   if (enrolledCount >= section.studentLimit) {
     res.status(400);
     throw new Error(`Section ${section.name} is full. Choose another section.`);
   }
 
-  const existing = await Enrollment.findOne({ courseId, student: req.user._id });
-  if (existing) {
-    res.status(400);
-    throw new Error(
-      existing.status === "pending"
-        ? "You already have a pending application for this course"
-        : existing.status === "approved"
-        ? "You are already enrolled in this course"
-        : "Your previous application to this course was rejected"
-    );
+  let enrollment;
+  if (existing?.status === "rejected") {
+    existing.sectionId = sectionId;
+    existing.status = "pending";
+    enrollment = await existing.save();
+  } else {
+    enrollment = await Enrollment.create({
+      courseId,
+      sectionId,
+      student: req.user._id,
+      status: "pending",
+    });
   }
-
-  const enrollment = await Enrollment.create({
-    courseId,
-    sectionId,
-    student: req.user._id,
-    status: "pending",
-  });
 
   void notifyAdminOfEnrollment({ student: req.user, course, section });
 
@@ -97,6 +104,35 @@ const getEnrollmentsForCourse = asyncHandler(async (req, res) => {
     .sort({ createdAt: -1 });
 
   res.status(200).json(enrollments);
+});
+
+// @desc    Get pending enrollment counts for courses the user can manage
+// @route   GET /api/enrollments/pending-courses
+// @access  Private (Admin or Lecturer)
+const getPendingEnrollmentCourses = asyncHandler(async (req, res) => {
+  if (!["admin", "lecturer"].includes(req.user.role)) {
+    res.status(403);
+    throw new Error("Not authorized");
+  }
+
+  const counts = await Enrollment.aggregate([
+    { $match: { status: "pending" } },
+    { $group: { _id: "$courseId", pendingCount: { $sum: 1 } } },
+  ]);
+
+  const courseIds = counts.map((item) => item._id);
+  const courses = await Course.find(
+    req.user.role === "admin"
+      ? { courseId: { $in: courseIds } }
+      : { courseId: { $in: courseIds }, lecturer: req.user._id },
+  ).select("courseId");
+  const manageableCourseIds = new Set(courses.map((course) => course.courseId));
+
+  res.status(200).json(
+    counts
+      .filter((item) => manageableCourseIds.has(item._id))
+      .map((item) => ({ courseId: item._id, pendingCount: item.pendingCount })),
+  );
 });
 
 // @desc    Approve a student's enrollment application
@@ -209,4 +245,4 @@ const rejectEnrollment = asyncHandler(async (req, res) => {
   res.status(200).json(enrollment);
 });
 
-export { applyToCourse, getMyEnrollments, getEnrollmentsForCourse, approveEnrollment, rejectEnrollment, changeEnrollmentSection, bulkChangeEnrollmentSection };
+export { applyToCourse, getMyEnrollments, getEnrollmentsForCourse, getPendingEnrollmentCourses, approveEnrollment, rejectEnrollment, changeEnrollmentSection, bulkChangeEnrollmentSection };
