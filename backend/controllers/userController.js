@@ -4,6 +4,7 @@ import generateToken from "../utils/generateToken.js";
 import Exam from "./../models/examModel.js";
 import Result from "./../models/resultModel.js";
 import { notifyAdminOfRegistration } from "../utils/telegramNotifications.js";
+import { notifyUserOfApproval } from "../utils/emailNotifications.js";
 
 const authUser = asyncHandler(async (req, res) => {
   const { identifier, password } = req.body;
@@ -178,6 +179,8 @@ const approveUser = asyncHandler(async (req, res) => {
   user.hasBeenApproved = true;
   await user.save();
 
+  void notifyUserOfApproval(user);
+
   res.status(200).json({ message: `${user.email} approved.` });
 });
 
@@ -218,12 +221,20 @@ const bulkApproveUsers = asyncHandler(async (req, res) => {
     throw new Error("No accounts selected");
   }
 
-  const users = await User.find({ _id: { $in: ids } });
+  const users = await User.find({ _id: { $in: ids }, isApproved: false });
 
   await User.updateMany(
-    { _id: { $in: ids } },
+    { _id: { $in: users.map((user) => user._id) }, isApproved: false },
     { isApproved: true, hasBeenApproved: true }
   );
+
+  // EmailJS allows one request per second; send bulk notices serially in the background.
+  void (async () => {
+    for (const [index, user] of users.entries()) {
+      if (index > 0) await new Promise((resolve) => setTimeout(resolve, 1100));
+      await notifyUserOfApproval(user);
+    }
+  })();
 
   res.status(200).json({ message: `${users.length} account(s) approved.` });
 });
