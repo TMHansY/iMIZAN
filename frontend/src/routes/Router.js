@@ -75,6 +75,7 @@ const Router = createBrowserRouter(
             <Route path="/admin/accounts" exact={true} element={<AccountManagement />} />
             <Route path="/admin/stats" exact={true} element={<SystemStats />} />
             <Route path="/admin/courses" exact={true} element={<CourseManagement />} />
+            <Route path="/admin/enrollments" exact={true} element={<CourseEnrollments isAdmin />} />
           </Route>
         </Route>
         <Route path="/" element={<ExamLayout />}>

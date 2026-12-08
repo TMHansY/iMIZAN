@@ -193,7 +193,7 @@ Replace the email with the account you registered. Its password should remain th
 A typical workflow is:
 
 1. An administrator approves lecturer/student accounts and creates a course assigned to a lecturer.
-2. A student applies to join the course; the lecturer reviews the application.
+2. A student applies to join the course; the assigned lecturer or an administrator can review the application. When Telegram is configured, the admin chat receives a pending-enrollment alert.
 3. The lecturer creates an exam and adds its questions.
 4. The enrolled student completes the camera check and takes the exam within its availability window.
 5. The lecturer reviews results and proctoring logs, makes any required decision, and releases results.

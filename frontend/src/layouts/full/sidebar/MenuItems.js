@@ -101,6 +101,12 @@ const Menuitems = [
     icon: IconShieldCheck,
     href: '/admin/courses',
   },
+  {
+    id: uniqueId(),
+    title: 'Course Enrollments',
+    icon: IconUserPlus,
+    href: '/admin/enrollments',
+  },
 ];
 
 export default Menuitems;

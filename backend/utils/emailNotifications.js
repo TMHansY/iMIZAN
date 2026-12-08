@@ -2,8 +2,17 @@ const EMAILJS_SEND_URL = "https://api.emailjs.com/api/v1.0/email/send";
 
 /** Send a best-effort account approval email using the configured EmailJS template. */
 export async function notifyUserOfApproval(user) {
-  const { EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY } = process.env;
-  if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY || !EMAILJS_PRIVATE_KEY) return;
+  const requiredSettings = [
+    "EMAILJS_SERVICE_ID",
+    "EMAILJS_TEMPLATE_ID",
+    "EMAILJS_PUBLIC_KEY",
+    "EMAILJS_PRIVATE_KEY",
+  ];
+  const missingSettings = requiredSettings.filter((key) => !process.env[key]);
+  if (missingSettings.length) {
+    console.warn(`EmailJS approval email skipped; missing Render settings: ${missingSettings.join(", ")}.`);
+    return;
+  }
 
   try {
     const response = await fetch(EMAILJS_SEND_URL, {
@@ -23,9 +32,12 @@ export async function notifyUserOfApproval(user) {
       signal: AbortSignal.timeout(8000),
     });
 
+    const responseBody = await response.text();
     if (!response.ok) {
-      console.error(`EmailJS approval email failed (HTTP ${response.status}).`);
+      console.error(`EmailJS approval email failed (HTTP ${response.status}): ${responseBody}`);
+      return;
     }
+    console.info("EmailJS approval email accepted.");
   } catch (error) {
     console.error("EmailJS approval email failed:", error.message);
   }

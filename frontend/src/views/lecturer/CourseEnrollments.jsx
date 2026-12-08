@@ -26,7 +26,7 @@ import PageContainer from 'src/components/container/PageContainer';
 import DashboardCard from '../../components/shared/DashboardCard';
 import axiosInstance from '../../axios';
 
-const CourseEnrollments = () => {
+const CourseEnrollments = ({ isAdmin = false }) => {
   const [courses, setCourses] = useState([]);
   const [selectedCourseId, setSelectedCourseId] = useState('');
   const [enrollments, setEnrollments] = useState([]);
@@ -41,7 +41,7 @@ const CourseEnrollments = () => {
 
   const fetchCourses = async () => {
     try {
-      const { data } = await axiosInstance.get('/api/courses/mine', {
+      const { data } = await axiosInstance.get(isAdmin ? '/api/courses' : '/api/courses/mine', {
         withCredentials: true,
       });
       setCourses(data);
@@ -51,7 +51,7 @@ const CourseEnrollments = () => {
         setLoading(false);
       }
     } catch (err) {
-      toast.error('Failed to load your courses');
+      toast.error('Failed to load courses');
       setLoading(false);
     }
   };
@@ -207,7 +207,7 @@ const CourseEnrollments = () => {
     return (
       <PageContainer title="Course Enrollments" description="Manage student applications">
         <Typography color="text.secondary">
-          You have no courses assigned yet. Contact an admin to be assigned a course.
+          {isAdmin ? 'There are no courses to manage yet.' : 'You have no courses assigned yet. Contact an admin to be assigned a course.'}
         </Typography>
       </PageContainer>
     );
@@ -218,7 +218,7 @@ const CourseEnrollments = () => {
       <Box mb={3}>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
           <FormControl sx={{ minWidth: 250, maxWidth: '100%' }} disabled={saving}>
-          <InputLabel id="enrollment-course-label">Select Course</InputLabel>
+            <InputLabel id="enrollment-course-label">Select Course</InputLabel>
           <Select
             labelId="enrollment-course-label"
             value={selectedCourseId}

@@ -33,7 +33,6 @@ const SidebarItems = ({ onNavigate }) => {
               'Courses',
               'Create Exam',
               'Add Questions',
-              'Course Enrollments',
               'Exam Logs',
             ].includes(item.title)
           ) {

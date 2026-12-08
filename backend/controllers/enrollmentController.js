@@ -1,6 +1,7 @@
 import asyncHandler from "express-async-handler";
 import Enrollment from "../models/enrollmentModel.js";
 import Course from "../models/courseModel.js";
+import { notifyAdminOfEnrollment } from "../utils/telegramNotifications.js";
 
 const isCourseLecturer = (course, user) =>
   course.lecturer && course.lecturer.toString() === user._id.toString();
@@ -58,6 +59,8 @@ const applyToCourse = asyncHandler(async (req, res) => {
     status: "pending",
   });
 
+  void notifyAdminOfEnrollment({ student: req.user, course, section });
+
   res.status(201).json(enrollment);
 });
 
@@ -72,7 +75,7 @@ const getMyEnrollments = asyncHandler(async (req, res) => {
   res.status(200).json(enrollments.filter((enrollment) => !hiddenCourseIds.has(enrollment.courseId)));
 });
 
-// @desc    Get all enrollments (all statuses) for a course the lecturer owns
+// @desc    Get all enrollments (all statuses) for a course the lecturer owns or admin manages
 // @route   GET /api/enrollments/course/:courseId
 // @access  Private (Lecturer only, must own the course)
 const getEnrollmentsForCourse = asyncHandler(async (req, res) => {
@@ -84,7 +87,7 @@ const getEnrollmentsForCourse = asyncHandler(async (req, res) => {
     throw new Error("Course not found");
   }
 
-  if (!isCourseLecturer(course, req.user)) {
+  if (req.user.role !== "admin" && !isCourseLecturer(course, req.user)) {
     res.status(403);
     throw new Error("Not authorized to view enrollments for this course");
   }
@@ -112,7 +115,7 @@ const approveEnrollment = asyncHandler(async (req, res) => {
     throw new Error("Course not found");
   }
 
-  if (!isCourseLecturer(course, req.user)) {
+  if (req.user.role !== "admin" && !isCourseLecturer(course, req.user)) {
     res.status(403);
     throw new Error("Not authorized to manage enrollments for this course");
   }
@@ -143,7 +146,7 @@ const changeEnrollmentSection = asyncHandler(async (req, res) => {
   if (!enrollment) { res.status(404); throw new Error("Enrollment not found"); }
   const course = await Course.findOne({ courseId: enrollment.courseId });
   if (!course) { res.status(404); throw new Error("Course not found"); }
-  if (!isCourseLecturer(course, req.user)) { res.status(403); throw new Error("Not authorized to manage enrollments for this course"); }
+  if (req.user.role !== "admin" && !isCourseLecturer(course, req.user)) { res.status(403); throw new Error("Not authorized to manage enrollments for this course"); }
   const section = course.sections.find((item) => item.sectionId === req.body.sectionId);
   if (!section) { res.status(400); throw new Error("Choose a valid section for this course"); }
   if (enrollment.status === "approved") {
@@ -158,7 +161,7 @@ const changeEnrollmentSection = asyncHandler(async (req, res) => {
 const bulkChangeEnrollmentSection = asyncHandler(async (req, res) => {
   const course = await Course.findOne({ courseId: req.params.courseId });
   if (!course) { res.status(404); throw new Error("Course not found"); }
-  if (!isCourseLecturer(course, req.user)) { res.status(403); throw new Error("Not authorized to manage enrollments for this course"); }
+  if (req.user.role !== "admin" && !isCourseLecturer(course, req.user)) { res.status(403); throw new Error("Not authorized to manage enrollments for this course"); }
   const { sectionId, enrollmentIds } = req.body;
   if (!Array.isArray(enrollmentIds) || enrollmentIds.length === 0 || enrollmentIds.some((id) => typeof id !== "string")) {
     res.status(400); throw new Error("Select at least one student");
@@ -195,7 +198,7 @@ const rejectEnrollment = asyncHandler(async (req, res) => {
     throw new Error("Course not found");
   }
 
-  if (!isCourseLecturer(course, req.user)) {
+  if (req.user.role !== "admin" && !isCourseLecturer(course, req.user)) {
     res.status(403);
     throw new Error("Not authorized to manage enrollments for this course");
   }
