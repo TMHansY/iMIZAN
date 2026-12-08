@@ -25,6 +25,9 @@ const SidebarItems = ({ onNavigate }) => {
           if (userInfo?.role === 'lecturer' && ['Courses'].includes(item.title)) {
             return null; // Don't render this menu item for lecturers
           }
+          if (userInfo?.role === 'admin' && item.href === '/course-enrollments') {
+            return null; // Admins use the all-courses enrollment page below Admin.
+          }
           if (
             userInfo?.role === 'admin' &&
             [
