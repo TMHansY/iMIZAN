@@ -125,13 +125,13 @@ Set these in the root `.env` file:
 | `MONGO_URL` | MongoDB connection string. Required. |
 | `JWT_SECRET` | Secret used to sign authentication tokens. Required. |
 | `TELEGRAM_BOT_TOKEN` | Telegram bot token used for admin registration alerts. Optional. |
-| `TELEGRAM_ADMIN_CHAT_ID` | Admin's Telegram chat ID that receives registration alerts. Optional. |
+| `TELEGRAM_ADMIN_CHAT_ID` | Comma-separated Telegram user or group chat IDs that receive registration and enrollment alerts. Optional. |
 | `EMAILJS_SERVICE_ID` | EmailJS email service connected to a mailbox. Optional. |
 | `EMAILJS_TEMPLATE_ID` | EmailJS template used for account approval messages. Optional. |
 | `EMAILJS_PUBLIC_KEY` | EmailJS public key. Optional. |
 | `EMAILJS_PRIVATE_KEY` | EmailJS private key; keep it server-side. Optional. |
 
-When both Telegram values are set, the backend sends the admin a message after a student or lecturer registration is saved. Create a bot with Telegram's @BotFather, open its chat as the admin and press **Start**, then configure the bot token and admin chat ID in Render's environment settings (and in `.env` locally). The alert is best effort: a Telegram outage does not prevent registration.
+When both Telegram values are set, the backend sends a message after a student or lecturer registration is saved and when a student applies to a course. Create a bot with Telegram's @BotFather. Each recipient must start a private chat with the bot; for a group, add the bot to the group. Set `TELEGRAM_ADMIN_CHAT_ID` to one or more chat IDs separated by commas (spaces are allowed), for example `729086720,-5587776468`, in Render's environment settings (and in `.env` locally). The alert is best effort: a Telegram outage does not prevent registration or enrollment.
 
 When all four EmailJS values are set, the backend emails users after their account is approved, including bulk approvals. Create an EmailJS service connected to an email mailbox and a template with `{{to_email}}` as the recipient, `{{user_name}}` in the message, and `{{user_role}}` as the account role. Enable the account's private key in EmailJS security settings. Add the four values to Render's backend environment (and `.env` locally); never add the private key to frontend settings. The free EmailJS plan allows 200 requests per month, and notices are best effort: an email provider issue does not undo approval.
 
