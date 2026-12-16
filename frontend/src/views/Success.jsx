@@ -6,7 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 const Success = () => {
   const navigate = useNavigate();
   useEffect(() => {
-    const redirect = setTimeout(() => navigate('/'), 5000);
+    const redirect = setTimeout(() => navigate('/dashboard'), 5000);
     return () => clearTimeout(redirect);
   }, [navigate]);
 
@@ -34,7 +34,7 @@ const Success = () => {
             <Typography color="text.secondary">
               Your responses have been submitted. You can safely close this window.
             </Typography>
-            <Button variant="contained" component={Link} to="/" fullWidth>
+            <Button variant="contained" component={Link} to="/dashboard" fullWidth>
               Return to dashboard
             </Button>
             <Typography variant="body2" color="text.secondary">
