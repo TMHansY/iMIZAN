@@ -1,4 +1,5 @@
 # iMIZAN
+Tunku Muhsin & Shamsul Kamal
 
 An online examination platform for managing courses, assessments, and results. iMIZAN provides separate workspaces for administrators, lecturers, and students, with browser-based proctoring and lecturer review of exam attempts.
 
